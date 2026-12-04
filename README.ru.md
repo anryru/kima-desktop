@@ -1,5 +1,10 @@
 # Kima Desktop
 
+[![CI](https://github.com/anryru/kima-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/anryru/kima-desktop/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/anryru/kima-desktop?sort=semver)](https://github.com/anryru/kima-desktop/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](#установка)
+
 [English version →](README.md)
 
 **Клиент для [Kima Hub](https://github.com/Chevron7Locked/kima-hub), а не сам сервис.**

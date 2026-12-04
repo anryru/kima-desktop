@@ -2,6 +2,8 @@
 
 Thanks for taking the time to contribute. This is a small project, so the rules are simple.
 
+By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Development setup
 
 Requirements: Windows, Node.js 20+, Rust 1.88+ (edition 2024).
