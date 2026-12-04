@@ -19,7 +19,7 @@ type it in and it is stored locally, so the same binary works for any self-hoste
 Windows is the primary platform (custom titlebar). Linux is supported as experimental: the
 window keeps its native frame there, because WebKitGTK child webviews only work on X11.
 
-![First launch](docs/setup-window.png)
+![Kima Desktop](docs/window.png)
 
 ## Features
 
@@ -51,6 +51,8 @@ first: <https://developer.microsoft.com/microsoft-edge/webview2/>.
 `libayatana-appindicator3-1` in your distribution).
 
 The first launch asks for the site address; nothing else is needed.
+
+![First launch](docs/setup-window.png)
 
 ## Change the address
 
