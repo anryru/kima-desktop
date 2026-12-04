@@ -17,9 +17,19 @@ function Setup() {
   const [address, setAddress] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Windows uses the custom in-page chrome; other desktops keep the native
+  // window frame, so the page must not draw its own titlebar there.
+  const [nativeFrame, setNativeFrame] = useState(false);
 
   useEffect(() => {
     let disposed = false;
+
+    appWindow
+      .isDecorated()
+      .then((decorated) => {
+        if (!disposed) setNativeFrame(decorated);
+      })
+      .catch(() => {});
 
     const refresh = () => {
       invoke<string | null>("get_app_url")
@@ -61,7 +71,7 @@ function Setup() {
   };
 
   return (
-    <div className="setup-shell">
+    <div className={`setup-shell${nativeFrame ? " setup-shell--native" : ""}`}>
       <header className="setup-chrome" data-tauri-drag-region onContextMenu={(event) => event.preventDefault()}>
         <div className="setup-chrome-left" data-tauri-drag-region>
           <img className="setup-chrome-mark" src="/kima-mark.png" alt="" draggable={false} />

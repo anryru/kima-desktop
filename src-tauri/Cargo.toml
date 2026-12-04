@@ -1,6 +1,6 @@
 [package]
 name = "kima-desktop"
-version = "1.1.0"
+version = "1.2.0"
 description = "Windows shell that runs any web app in its own window"
 authors = ["Kima contributors"]
 license = "MIT"
@@ -21,8 +21,9 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 # `unstable` is required for the multiwebview API (window + child webviews),
-# which is how the custom titlebar is layered above the real web app.
-tauri = { version = "2", features = ["tray-icon", "unstable"] }
+# which is how the custom titlebar is layered above the real web app on Windows.
+# `image-png` lets the Linux build load the window/tray icon from icons/icon.png.
+tauri = { version = "2", features = ["tray-icon", "unstable", "image-png"] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }

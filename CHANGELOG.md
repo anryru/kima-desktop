@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-04
+
+### Added
+
+- Linux support (experimental): the window uses the system titlebar and a single webview, and
+  the release workflow packages `.deb` and `.AppImage`.
+- Linux build and clippy job in CI.
+- `image-png` feature so the window/tray icon is available on non-Windows builds.
+
+### Changed
+
+- Navigation policy moved into a shared `NavigationGuard`; the Windows and Linux window paths
+  use the same rules for external links and popups.
+- The address dialog hides its in-page chrome when the window is decorated.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added

@@ -32,6 +32,12 @@ body,
   -webkit-user-select: none;
 }
 
+/* Native window frame (Linux/other desktops): the system draws the titlebar,
+   so the in-page chrome is hidden. */
+.setup-shell--native .setup-chrome {
+  display: none;
+}
+
 .setup-chrome {
   display: flex;
   align-items: center;

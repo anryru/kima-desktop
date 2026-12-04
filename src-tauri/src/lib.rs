@@ -29,7 +29,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 use tauri::{
     AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, PhysicalPosition, PhysicalSize,
-    Position, Rect, Runtime, Size, State, Url, Webview, WebviewUrl, WebviewWindowBuilder, Window,
+    Position, Rect, Runtime, Size, State, Url, Webview, WebviewUrl, WebviewWindowBuilder,
     WindowEvent,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -38,6 +38,7 @@ use tauri::{
 };
 
 /// Height of the custom titlebar, in logical pixels.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 const TITLEBAR_HEIGHT: f64 = 36.0;
 const WINDOW_WIDTH: f64 = 1280.0;
 const WINDOW_HEIGHT: f64 = 800.0;
@@ -221,6 +222,7 @@ fn show_setup_window<R: Runtime>(app: &AppHandle<R>) {
 ///
 /// Bounds are physical pixels relative to the window client area, so this has
 /// to run on every resize and on every DPI change.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 fn sync_bounds<R: Runtime>(titlebar: &Webview<R>, app_webview: &Webview<R>) {
     let window = titlebar.window();
     let Ok(inner) = window.inner_size() else {
@@ -243,13 +245,59 @@ fn sync_bounds<R: Runtime>(titlebar: &Webview<R>, app_webview: &Webview<R>) {
     });
 }
 
-/// Builds the main window. When no address is configured yet the window stays
-/// hidden and its site webview sits on `about:blank` until the user submits one.
-fn create_main_window<R: Runtime>(
+/// Decides whether a link belongs to the configured site.
+///
+/// Links that leave the site are handed to the default browser, so the window
+/// always stays on the site itself.
+struct NavigationGuard<R: Runtime> {
+    app: AppHandle<R>,
+    base: SharedBase,
+}
+
+impl<R: Runtime> NavigationGuard<R> {
+    fn new(app: &AppHandle<R>, base: &SharedBase) -> Self {
+        Self {
+            app: app.clone(),
+            base: base.clone(),
+        }
+    }
+
+    fn allows(&self, url: &Url) -> bool {
+        match self
+            .base
+            .lock()
+            .ok()
+            .and_then(|guard| guard.as_ref().cloned())
+        {
+            Some(base) if is_internal(url, &base) => true,
+            _ => {
+                open_in_browser(&self.app, url);
+                false
+            }
+        }
+    }
+
+    fn popup_response(&self, url: &Url) -> NewWindowResponse<R> {
+        if self.allows(url) {
+            NewWindowResponse::Allow
+        } else {
+            NewWindowResponse::Deny
+        }
+    }
+}
+
+/// Builds the main window with the custom titlebar (Windows).
+///
+/// The window has no system frame: a local `titlebar` webview draws the brand
+/// and the window buttons, and the site lives in a second webview below it.
+/// When no address is configured yet the window stays hidden and its site
+/// webview sits on `about:blank` until the user submits one.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn create_custom_chrome_window<R: Runtime>(
     app: &AppHandle<R>,
     base: Option<&Url>,
     shared: &SharedBase,
-) -> tauri::Result<Window<R>> {
+) -> tauri::Result<()> {
     let window = tauri::window::WindowBuilder::new(app, "main")
         .title("Kima")
         .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
@@ -273,10 +321,8 @@ fn create_main_window<R: Runtime>(
         .cloned()
         .unwrap_or_else(|| Url::parse("about:blank").expect("about:blank is a valid URL"));
 
-    let navigation_app = app.clone();
-    let popup_app = app.clone();
-    let navigation_base = shared.clone();
-    let popup_base = shared.clone();
+    let navigation = NavigationGuard::new(app, shared);
+    let popup = NavigationGuard::new(app, shared);
     let app_webview = window.add_child(
         WebviewBuilder::new("app", WebviewUrl::External(start_url))
             .background_color(Color(0, 0, 0, 255))
@@ -284,34 +330,10 @@ fn create_main_window<R: Runtime>(
             .background_throttling(BackgroundThrottlingPolicy::Disabled)
             // Anything that leaves the configured site opens in the user's browser,
             // so the app window always stays on the app itself.
-            .on_navigation(move |url| {
-                let base = navigation_base
-                    .lock()
-                    .ok()
-                    .and_then(|guard| guard.as_ref().cloned());
-                match base {
-                    Some(base) if is_internal(url, &base) => true,
-                    _ => {
-                        open_in_browser(&navigation_app, url);
-                        false
-                    }
-                }
-            })
+            .on_navigation(move |url| navigation.allows(url))
             // Same for `target="_blank"` / `window.open`: pages of the site are
             // allowed to open a native popup window, external links go to the browser.
-            .on_new_window(move |url, _features| {
-                let base = popup_base
-                    .lock()
-                    .ok()
-                    .and_then(|guard| guard.as_ref().cloned());
-                match base {
-                    Some(base) if is_internal(&url, &base) => NewWindowResponse::Allow,
-                    _ => {
-                        open_in_browser(&popup_app, &url);
-                        NewWindowResponse::Deny
-                    }
-                }
-            }),
+            .on_new_window(move |url, _features| popup.popup_response(&url)),
         LogicalPosition::new(0.0, TITLEBAR_HEIGHT),
         LogicalSize::new(WINDOW_WIDTH, WINDOW_HEIGHT - TITLEBAR_HEIGHT),
     )?;
@@ -339,7 +361,70 @@ fn create_main_window<R: Runtime>(
         window.set_focus()?;
     }
 
-    Ok(window)
+    Ok(())
+}
+
+/// Builds the main window with the system titlebar (Linux and other non-Windows
+/// desktops).
+///
+/// WebKitGTK child webviews only work on X11, so the custom titlebar approach is
+/// not portable: the window keeps its native frame and hosts the site in a
+/// single top level webview. The address dialog hides its own chrome when the
+/// window is decorated.
+#[cfg_attr(target_os = "windows", allow(dead_code))]
+fn create_native_frame_window<R: Runtime>(
+    app: &AppHandle<R>,
+    base: Option<&Url>,
+    shared: &SharedBase,
+) -> tauri::Result<()> {
+    let start_url = base
+        .cloned()
+        .unwrap_or_else(|| Url::parse("about:blank").expect("about:blank is a valid URL"));
+
+    let navigation = NavigationGuard::new(app, shared);
+    let popup = NavigationGuard::new(app, shared);
+    let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(start_url))
+        .title("Kima")
+        .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
+        .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        .center()
+        .background_color(Color(0, 0, 0, 255))
+        .additional_browser_args(BROWSER_ARGS)
+        .on_navigation(move |url| navigation.allows(url))
+        .on_new_window(move |url, _features| popup.popup_response(&url))
+        .build()?;
+
+    // The setup window may exist in the background, so closing the main window
+    // must quit explicitly instead of relying on "last window closed".
+    let exit_app = app.clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            exit_app.exit(0);
+        }
+    });
+
+    if base.is_some() {
+        window.show()?;
+        window.set_focus()?;
+    }
+
+    Ok(())
+}
+
+fn create_main_window<R: Runtime>(
+    app: &AppHandle<R>,
+    base: Option<&Url>,
+    shared: &SharedBase,
+) -> tauri::Result<()> {
+    #[cfg(target_os = "windows")]
+    {
+        create_custom_chrome_window(app, base, shared)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        create_native_frame_window(app, base, shared)
+    }
 }
 
 /// Builds the (hidden) setup window that is used on the first launch and for
@@ -352,7 +437,9 @@ fn create_setup_window<R: Runtime>(app: &AppHandle<R>, shared: &SharedBase) -> t
             .resizable(false)
             .maximizable(false)
             .minimizable(false)
-            .decorations(false)
+            // Windows gets the custom in-page chrome; other desktops keep the
+            // native frame and the page hides its own chrome (see setup.tsx).
+            .decorations(cfg!(not(target_os = "windows")))
             .visible(false)
             .center()
             .background_color(CHROME_COLOR)
@@ -457,7 +544,7 @@ async fn submit_app_url(
         *guard = Some(parsed.clone());
     }
 
-    if let Some(webview) = app.get_webview("app") {
+    if let Some(webview) = app.get_webview("app").or_else(|| app.get_webview("main")) {
         webview
             .navigate(parsed)
             .map_err(|error| error.to_string())?;

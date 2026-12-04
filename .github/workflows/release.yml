@@ -7,12 +7,35 @@ on:
 
 jobs:
   build:
-    name: Build installers
-    runs-on: windows-latest
+    name: Build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: ubuntu-22.04
+            args: "--bundles deb,appimage"
+    runs-on: ${{ matrix.platform }}
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
 
       - uses: actions/setup-node@v4
         with:
@@ -33,10 +56,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          args: ${{ matrix.args }}
           tagName: ${{ github.ref_name }}
           releaseName: "Kima ${{ github.ref_name }}"
           releaseBody: |
-            Windows installers are attached below (`.msi` and `.exe`).
+            Installers are attached below.
+
+            - **Windows:** `.msi` or `-setup.exe`
+            - **Linux (experimental):** `.deb` or `.AppImage`
 
             The first launch asks for the site address; it is stored locally and can be changed
             later from the tray menu.
