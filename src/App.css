@@ -1,0 +1,100 @@
+:root {
+  color-scheme: dark;
+  --brand: #f8a304;
+  --chrome: #090a0c;
+  --chrome-line: #16171c;
+  --text: #e8e8ec;
+  --text-muted: #8b8b95;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--chrome);
+  overflow: hidden;
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--chrome-line);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  font-family: ui-monospace, "Cascadia Code", monospace;
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding-left: 12px;
+}
+
+.titlebar-mark {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.titlebar-logo {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--text);
+}
+
+.titlebar-buttons {
+  display: flex;
+  height: 100%;
+}
+
+.tb-btn {
+  width: 46px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #9a9aa4;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tb-btn:hover {
+  background: #1e1f26;
+  color: #fff;
+}
+
+.tb-btn:active {
+  background: #2a2b34;
+}
+
+.tb-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.tb-close:active {
+  background: #a02417;
+}
+
+.tb-btn:focus-visible {
+  outline: 1px solid var(--brand);
+  outline-offset: -2px;
+}

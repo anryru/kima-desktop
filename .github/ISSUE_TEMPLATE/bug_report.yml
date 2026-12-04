@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in the app does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please fill in as much as you can. The app version is shown in the installer file name
+        and in *Settings → Apps*.
+
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: "1.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 23H2 (22631)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Launch the app
+        2. Enter the address ...
+        3. Press ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Screenshots are welcome. Do not paste passwords or private data.
+    validations:
+      required: true
+
+  - type: input
+    id: site
+    attributes:
+      label: Site address (optional)
+      description: Only if the problem depends on a specific site. Leave empty if it is private.
+      placeholder: "https://example.com"

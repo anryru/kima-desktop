@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - 2026-12-04
+
+### Added
+
+- First launch address dialog: the site address is entered by the user and stored in
+  `settings.json`, nothing is hardcoded in the app.
+- "Изменить адрес сайта…" tray item to change the address later; the site keeps playing while
+  the dialog is open.
+- Kima Hub icon set (exe, taskbar, tray, installer) and a transparent logo mark for the UI.
+- MSI and NSIS installers built in GitHub Actions on every tag.
+
+### Changed
+
+- Both windows (`main`, `setup`) are created once at startup; IPC commands only navigate the
+  site webview and toggle window visibility. Fixes a WebView2 deadlock when creating a webview
+  from a command.
+- External links are matched against the configured address domain instead of a fixed one.
+- Closing the main window quits the app explicitly; closing the address dialog hides it (or
+  quits on the very first launch).
+
+## [1.0.0] - 2026-12-04
+
+### Added
+
+- Frameless window with a custom titlebar (drag, minimize to tray, maximize/restore, close).
+- Site loaded as a top-level document in a child webview (no iframe).
+- System tray with show/hide/quit menu, single instance, external links in the default browser.
+- Capability scoping: Tauri permissions only for the local titlebar webview.
