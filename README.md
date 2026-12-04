@@ -108,10 +108,10 @@ public release. The Kima Hub artwork is third-party branding — replace it as d
 
 ## Limitations
 
-- The window stays on the address you entered: its subdomains are allowed, but links and sign-in
-  flows on other domains open in the default browser. Sites that authenticate through a separate
-  domain, or that refuse to run inside an embedded browser, may not work end to end; DRM video
-  playback is not guaranteed.
+- The window stays on the configured site: links that leave it open in the default browser. Enter
+  the exact host you use — if you enter a bare domain (`example.com`), its subdomains count as
+  external. Sites that authenticate through a separate domain, or that refuse to run inside an
+  embedded browser, may not work end to end; DRM video playback is not guaranteed.
 - The custom titlebar exists on Windows only; on Linux the system titlebar is used.
 - Linux support is experimental: it is compiled in CI and packaged, but Wayland and non-Ubuntu
   distributions are not tested.
