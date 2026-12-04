@@ -2,10 +2,14 @@
 
 [Русская версия →](README.ru.md)
 
-A small desktop shell that turns a web app into a proper window: custom or native titlebar,
-system tray, single instance and installers. The site address is **not** baked into the app —
-on the first launch you type it in and it is stored locally, so the same binary works for any
-self-hosted web app.
+**A desktop client for [Kima Hub](https://github.com/Chevron7Locked/kima-hub), not the service
+itself.** Kima Hub is the web app / self-hosted music server; this repository is only the
+Windows/Linux shell that opens it in its own window. If you are looking for the server, start
+here: <https://github.com/Chevron7Locked/kima-hub>.
+
+The shell turns a web app into a proper window: custom or native titlebar, system tray, single
+instance and installers. The site address is **not** baked into the app — on the first launch you
+type it in and it is stored locally, so the same binary works for any self-hosted web app.
 
 Windows is the primary platform (custom titlebar). Linux is supported as experimental: the
 window keeps its native frame there, because WebKitGTK child webviews only work on X11.
@@ -30,8 +34,11 @@ window keeps its native frame there, because WebKitGTK child webviews only work 
 
 ## Install
 
-**Windows 10/11** — download the `.msi` or `-setup.exe` from the latest release. The WebView2
-runtime is preinstalled on Windows 11.
+**Windows 10 (version 1803 or newer) and Windows 11** — download the `.msi` or `-setup.exe` from
+the latest release. The WebView2 runtime ships with these Windows versions; if it is missing
+(older or stripped-down systems) the installer downloads and installs it automatically, which
+requires an internet connection. For offline machines, install the Evergreen WebView2 Runtime
+first: <https://developer.microsoft.com/microsoft-edge/webview2/>.
 
 **Linux (experimental)** — download the `.deb` or `.AppImage` and run it. WebKitGTK 4.1 and
 `libayatana-appindicator3` are required (usually `libwebkit2gtk-4.1-0` and

@@ -17,16 +17,35 @@ jobs:
           - platform: ubuntu-22.04
             args: "--bundles deb,appimage"
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # A release is named after the tag, so the tag must match the version in
+      # src-tauri/tauri.conf.json. Catches "tagged v1.2.0 but the app is 1.3.0".
+      - name: Check that the tag matches the app version
+        shell: bash
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$version" != "${{ github.ref_name }}" ]; then
+            echo "::error::Tag ${{ github.ref_name }} does not match the app version v$version"
+            exit 1
+          fi
+
       - name: Install Linux dependencies
         if: matrix.platform == 'ubuntu-22.04'
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          sudo -E apt-get update
+          sudo -E timeout 600 apt-get install -y --no-install-recommends \
             libwebkit2gtk-4.1-dev \
             build-essential \
             curl \
@@ -36,11 +55,6 @@ jobs:
             libssl-dev \
             libayatana-appindicator3-dev \
             librsvg2-dev
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -60,6 +74,9 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: "Kima ${{ github.ref_name }}"
           releaseBody: |
+            Desktop client for [Kima Hub](https://github.com/Chevron7Locked/kima-hub) — this is the
+            client, not the service itself.
+
             Installers are attached below.
 
             - **Windows:** `.msi` or `-setup.exe`

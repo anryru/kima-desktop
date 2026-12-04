@@ -23,6 +23,9 @@ All notable changes to this project are documented here. The format follows
 
 - `NOTICE.md`: the Kima Hub name and logo are third-party branding of the Kima Hub project and
   are not covered by the MIT license; instructions for replacing the artwork on a fork.
+- READMEs: link to the original Kima Hub repository and a note that this project is a client,
+  not the service; clarified the WebView2 requirement (ships with Windows 10 1803+/11, the
+  installer downloads it when missing).
 
 ## [1.1.0] - 2026-12-04
 

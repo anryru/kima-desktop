@@ -3,7 +3,9 @@
 ## Kima Hub name and logo
 
 The Kima Hub name, the “waveform” logo and the artwork derived from it are the property of the
-**Kima Hub** project. They are **not** covered by this repository's MIT license.
+**Kima Hub** project (<https://github.com/Chevron7Locked/kima-hub>). They are **not** covered by
+this repository's MIT license. This repository is a desktop client for that web app, not the
+service itself.
 
 Included here (for branding a desktop client for the Kima Hub web app):
 
