@@ -52,8 +52,12 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo -E apt-get update
-          sudo -E timeout 600 apt-get install -y --no-install-recommends \
+          # The runner image sometimes holds the dpkg lock (unattended-upgrades)
+          # and a stuck apt step would hang the job for hours.
+          sudo systemctl stop unattended-upgrades || true
+          sudo -E timeout 300 apt-get update
+          sudo -E timeout 900 apt-get install -y --no-install-recommends \
+            -o DPkg::Lock::Timeout=120 \
             libwebkit2gtk-4.1-dev \
             build-essential \
             curl \
