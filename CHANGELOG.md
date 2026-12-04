@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   use the same rules for external links and popups.
 - The address dialog hides its in-page chrome when the window is decorated.
 
+### Documentation
+
+- `NOTICE.md`: the Kima Hub name and logo are third-party branding of the Kima Hub project and
+  are not covered by the MIT license; instructions for replacing the artwork on a fork.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added

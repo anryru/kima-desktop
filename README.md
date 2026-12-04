@@ -90,7 +90,8 @@ Settings live in `%APPDATA%\com.anrylab.kima\settings.json` on Windows and in
 URL and carries no legal weight, but if you rebrand, change it in
 [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) before publishing. Changing it resets
 the WebView2/WebKit profile (saved logins) and moves `settings.json`, so do it before your first
-public release.
+public release. The Kima Hub artwork is third-party branding — replace it as described in
+[NOTICE.md](NOTICE.md).
 
 ## Limitations
 
@@ -102,5 +103,9 @@ public release.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The Kima name and logo are trademarks of the project owner;
-forks are expected to replace the branding.
+The source code of this shell is MIT — see [LICENSE](LICENSE).
+
+The **Kima Hub** name and logo (the app/tray/installer icons, the titlebar mark and the
+screenshots) are the property of the Kima Hub project and are **not** covered by that license —
+see [NOTICE.md](NOTICE.md). If you fork this project for another site, or do not have permission
+to use the Kima Hub branding, replace the artwork.
