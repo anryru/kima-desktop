@@ -23,8 +23,9 @@ window keeps its native frame there, because WebKitGTK child webviews only work 
 
 ## Features
 
-- **Any http(s) site** — entered on first run, stored in `settings.json`, changeable later
-  from the tray menu.
+- **Any http(s) site, not only Kima Hub** — the address is entered on first run, stored in
+  `settings.json` and changeable from the tray menu. The shell is tuned for Kima Hub (branding,
+  single-domain navigation), but it opens any web app.
 - **Custom chrome on Windows** — frameless 36 px titlebar with a drag region, double-click to
   maximize, minimize to tray, close.
 - **Native chrome on Linux** — the system titlebar, with the same tray and address dialog.
@@ -107,6 +108,10 @@ public release. The Kima Hub artwork is third-party branding — replace it as d
 
 ## Limitations
 
+- The window stays on the address you entered: its subdomains are allowed, but links and sign-in
+  flows on other domains open in the default browser. Sites that authenticate through a separate
+  domain, or that refuse to run inside an embedded browser, may not work end to end; DRM video
+  playback is not guaranteed.
 - The custom titlebar exists on Windows only; on Linux the system titlebar is used.
 - Linux support is experimental: it is compiled in CI and packaged, but Wayland and non-Ubuntu
   distributions are not tested.

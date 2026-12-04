@@ -27,6 +27,8 @@ All notable changes to this project are documented here. The format follows
   not the service; clarified the WebView2 requirement (ships with Windows 10 1803+/11, the
   installer downloads it when missing).
 - Added a Code of Conduct, Dependabot updates and CI/release/license badges in the READMEs.
+- READMEs: state explicitly that the shell opens any http(s) site, not only Kima Hub, and
+  describe what the single-domain navigation policy means in practice.
 
 ## [1.1.0] - 2026-12-04
 
