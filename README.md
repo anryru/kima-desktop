@@ -120,6 +120,25 @@ public release. The Kima Hub artwork is third-party branding — replace it as d
 - The UI strings are Russian.
 - No auto-update and no autostart yet.
 
+## FAQ
+
+**Do I need to update the app when Kima Hub updates?**
+
+Usually no. The app does not bundle the site: it opens the configured address from the network, so
+server-side updates show up on the next load. Nothing is pinned to a site version, and there is no
+API contract to keep in sync. An app update is only needed for the shell itself — Tauri or runtime
+security fixes, a sign-in flow that moves to another domain, or new shell features.
+
+**Does the app talk to the Kima Hub API?**
+
+No. It knows nothing about Kima Hub; it just opens a URL in a webview. Sessions and cookies live in
+the WebView2/WebKit profile of the system.
+
+**Where are my settings and my session?**
+
+The address is in `settings.json` (path above). Logins and local storage of the site are kept by the
+system webview profile, so they survive app updates.
+
 ## License
 
 The source code of this shell is MIT — see [LICENSE](LICENSE).
